@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12T14:43:09.454Z",
+  "generatedAt": "2026-11-29T02:17:24.886Z",
   "owner": "malonestar",
   "count": 123,
   "actors": [
@@ -2557,7 +2557,7 @@
           },
           "runBudgetSeconds": {
             "type": "integer",
-            "description": "Optional wall-clock budget for the New York City leg. NYC Open Data (data.cityofnewyork.us) is sometimes very slow; with a budget the run ends on time instead of dragging on. If the budget runs out before all three distress signal sources are read in full, the run FAILS and nothing is billed (a score over part of the data would be wrong). If it runs out only while owner contacts are being fetched, the ranked parcels are still emitted with complete scores and every row says so: run_deadline_hit=true and owner_contact_checked=false. Leave empty for no budget (the run takes as long as the source needs). Detroit, Philadelphia and Chicago are not budgeted. Example: 240.",
+            "description": "Optional wall-clock budget for the New York City leg. NYC Open Data (data.cityofnewyork.us) is sometimes very slow; with a budget the run ends on time instead of dragging on. If the budget runs out before all three distress signal sources are read in full, the run FAILS and nothing is billed (a score over part of the data would be wrong). If it runs out only while owner contacts are being fetched, the ranked parcels are still emitted with complete scores and every row says so: run_deadline_hit=true and owner_contact_checked=false. Leave empty for no budget (the run takes as long as the source needs). Detroit, Philadelphia and Chicago are not budgeted. Example: 150.",
             "minimum": 30,
             "maximum": 3600
           }
@@ -2571,7 +2571,7 @@
         "minSignals": 2,
         "lookbackMonths": 12,
         "maxResults": 100,
-        "runBudgetSeconds": 240
+        "runBudgetSeconds": 150
       },
       "mustSupply": [],
       "examples": [
@@ -2872,13 +2872,20 @@
             "description": "Cap on the number of raw enforcement cases fetched PER source before rollup. When a source hits this cap the result is a slice, not a complete history: every row is marked result_truncated=true, total_cases becomes a floor rather than a count, and a NEGATIVE repeat_violator verdict is returned as null instead of false. Raise it for a full pull. Example: 500. Applied by default if omitted: 2000.",
             "minimum": 1,
             "maximum": 500000
+          },
+          "runBudgetSeconds": {
+            "type": "integer",
+            "description": "Wall-clock budget shared by the live drift gate and every DOL request, including rate-limit back-off. DOL throttles PER CLIENT IP (host-wide, not per API key) with an HTTP 429 that carries no Retry-After and measurably lasts minutes, so the fetcher waits rather than reporting a throttled request as an empty enforcement history. Lower it to fail faster; raise it to ride out a longer throttle. Capped at 290s so a run cannot breach the platform 300s test ceiling. If the budget runs out the run FAILS and bills nothing - it never returns 0 rows as if the employer were clean. Example: 150. Applied by default if omitted: 240.",
+            "minimum": 30,
+            "maximum": 290
           }
         }
       },
       "exampleInput": {
         "state": "CA",
         "sinceDate": "2023-01-01",
-        "maxResults": 500
+        "maxResults": 500,
+        "runBudgetSeconds": 150
       },
       "mustSupply": [],
       "examples": [
@@ -9668,7 +9675,7 @@
         "properties": {
           "states": {
             "type": "array",
-            "description": "Which liquor-license registries to query. TX (TABC active + pending), NY (SLA active + pending), FL (DBPR, active only), CA (ABC daily export, active + pending; CA applications carry no date), CO (LED recently approved licenses, active only), MO (ATC new licenses, active only), IL-CHICAGO (City of Chicago newly issued liquor licenses, active only), WA (LCB new-application notices, last 30 days, pending only), OR (OLCC applications in progress, pending only), CT (DCP pending permits, pending only; no date published). MI (MLCC master list, active + pending = Conditional licences approved but not yet operating; no dates published, newest licence number first), TN-NASHVILLE (Metro beer permits, active = issued, pending = temporary permits), KY-LOUISVILLE (Jefferson County ABC licences, active only), AZ-PHOENIX (City of Phoenix applications in their 20-day comment period, pending only; no date published). A state that lacks the requested feed is reported on every row (run_legs_failed) rather than silently skipped; the run fails only if NO requested state can answer. Added 2026-11-12: NV-CLARK (Clark County incl. the Las Vegas Strip: active = licensed, dated by initial issue; pending = pending + temporary licences, no date published), NV-LAS-VEGAS (City of Las Vegas: active + pending, no dates published -- use delta mode for new ones), NE (Nebraska LCC weekly reports: active = issued, pending = applications + temporary operating permits, dated), WI-MILWAUKEE (current City licences, active only, no original issue date -- use delta mode), CO-DENVER (Denver pending applications only; issued Denver licences come from CO). Added 2026-11-12, feed \"food_permit\" (health-department food permits = new restaurant openings): FL (DBPR new food-service licences, current fiscal year), IL-CHICAGO (CDPH licence inspections), and three food_permit-only codes: NY-NYC (DOHMH pre-permit inspections), WA-KING (King County incl. Seattle: first inspection of a business since 2021), MD-MONTGOMERY (Pre-Opening inspections, ownership changes excluded). The food-only codes have no liquor feed: with feed \"active\", \"pending\", \"all\" or \"closing\" they are reported on every row as unable to answer. Added 2026-11-12: OK (Oklahoma ABLE Commission monthly licensee lists: Mixed Beverage, Beer and Wine, Retail Spirits, Retail Wine, Brew Pub; active only, no issue date published -- use delta mode for new licences) and ME (Maine BABLO monthly licence list, active premises licences; the state posts it monthly, so source_freshness can read \"stale\"; active only, use delta mode); sinceDate is refused for both before any request. CA-SAN-DIEGO (San Diego County food permits newly Issued; food_permit feed only -- CA liquor stays under CA; home-kitchen permits never emitted; owner name and phone only for registered business entities, never an e-mail). Example: [\"TX\",\"NY\"].",
+            "description": "Which liquor-license registries to query. TX (TABC active + pending), NY (SLA active + pending), FL (DBPR, active only), CA (ABC daily export, active + pending; CA applications carry no date), CO (LED recently approved licenses, active only), MO (ATC new licenses, active only), IL-CHICAGO (City of Chicago newly issued liquor licenses, active only), WA (LCB new-application notices, last 30 days, pending only), OR (OLCC: active = licences newly issued mid-term with the licensee name, from the active roster, new 2026-11-28; pending = applications in progress), CT (DCP pending permits, pending only; no date published). MI (MLCC master list, active + pending = Conditional licences approved but not yet operating; no dates published, newest licence number first), TN-NASHVILLE (Metro beer permits, active = issued, pending = temporary permits), KY-LOUISVILLE (Jefferson County ABC licences, active only), AZ-PHOENIX (City of Phoenix applications in their 20-day comment period, pending only; no date published). A state that lacks the requested feed is reported on every row (run_legs_failed) rather than silently skipped; the run fails only if NO requested state can answer. Added 2026-11-12: NV-CLARK (Clark County incl. the Las Vegas Strip: active = licensed, dated by initial issue; pending = pending + temporary licences, no date published), NV-LAS-VEGAS (City of Las Vegas: active + pending, no dates published -- use delta mode for new ones), NE (Nebraska LCC weekly reports: active = issued, pending = applications + temporary operating permits, dated), WI-MILWAUKEE (current City licences, active only, no original issue date -- use delta mode), CO-DENVER (Denver pending applications only; issued Denver licences come from CO). Added 2026-11-12, feed \"food_permit\" (health-department food permits = new restaurant openings): FL (DBPR new food-service licences, current fiscal year), IL-CHICAGO (CDPH licence inspections), and three food_permit-only codes: NY-NYC (DOHMH pre-permit inspections), WA-KING (King County incl. Seattle: first inspection of a business since 2021), MD-MONTGOMERY (Pre-Opening inspections, ownership changes excluded). The food-only codes have no liquor feed: with feed \"active\", \"pending\", \"all\" or \"closing\" they are reported on every row as unable to answer. Added 2026-11-12: OK (Oklahoma ABLE Commission monthly licensee lists: Mixed Beverage, Beer and Wine, Retail Spirits, Retail Wine, Brew Pub; active only, no issue date published -- use delta mode for new licences) and ME (Maine BABLO monthly licence list, active premises licences; the state posts it monthly, so source_freshness can read \"stale\"; active only, use delta mode); sinceDate is refused for both before any request. CA-SAN-DIEGO (San Diego County food permits newly Issued; food_permit feed only -- CA liquor stays under CA; home-kitchen permits never emitted; owner name and phone only for registered business entities, never an e-mail). Example: [\"TX\",\"NY\"].",
             "items": {
               "type": "string",
               "enum": [
@@ -10350,7 +10357,7 @@
           },
           "runBudgetSeconds": {
             "type": "integer",
-            "description": "Optional. One time budget for the whole run, shared by the live drift checks (at most 180 s of it) and every site. If hydro.nationalmap.gov is slow and the budget runs out, the sites not yet reached are returned as rows with failure_kind \"deadline\" and null counts/flags instead of the run dragging on. Leave empty to use max(240, 90 + 30 x number of assets) seconds. Clamped to 30-3500; the run also always stops before its Apify timeout. Example: 240.",
+            "description": "Optional. One time budget for the whole run, shared by the live drift checks and every site. The drift checks get at most 180 s and never more than the budget minus max(45 s, 30%), so the sites always keep a share. If hydro.nationalmap.gov is slow and the budget runs out, the sites not yet reached are returned as rows with failure_kind \"deadline\" and null counts/flags instead of the run dragging on. Leave empty to use max(240, 90 + 30 x number of assets) seconds. Clamped to 30-3500; the run also always stops before its Apify timeout. Example: 150.",
             "minimum": 30,
             "maximum": 3500
           }
@@ -10390,7 +10397,7 @@
         "radiusMeters": 1000,
         "maxResults": 100,
         "includeNonNetworkFlowlines": true,
-        "runBudgetSeconds": 240
+        "runBudgetSeconds": 150
       },
       "mustSupply": [],
       "examples": [
@@ -11852,7 +11859,7 @@
           },
           "runBudgetSeconds": {
             "type": "integer",
-            "description": "Optional wall-clock budget for the whole run. If data.cityofnewyork.us is slow and the budget runs out before every HPD contact batch is fetched, the run returns an honest PARTIAL instead of timing out: every row carries run_deadline_hit=true and portfolio_counts_complete=false, and buildings_count is then a lower bound. Leave empty for no budget (the run takes as long as the source needs). Example: 240.",
+            "description": "Optional wall-clock budget for the whole run. If data.cityofnewyork.us is slow and the budget runs out before every HPD contact batch is fetched, the run returns an honest PARTIAL instead of timing out: every row carries run_deadline_hit=true and portfolio_counts_complete=false, and buildings_count is then a lower bound. Leave empty for no budget (the run takes as long as the source needs). Example: 150.",
             "minimum": 30,
             "maximum": 3600
           }
@@ -11866,7 +11873,7 @@
         ],
         "minPortfolioBuildings": 1,
         "maxResults": 200,
-        "runBudgetSeconds": 240
+        "runBudgetSeconds": 150
       },
       "mustSupply": [],
       "examples": [
@@ -14279,7 +14286,7 @@
         "properties": {
           "assets": {
             "type": "array",
-            "description": "Property/asset locations to screen for nearby underground storage tank (UST), leaking UST (LUST), spill, and cleanup cases. Each item is {\"lat\": <number>, \"lon\": <number>, \"label\": \"...\"}; an optional \"county\" hint improves matching for every county-scoped source (NY DEC Spills/Bulk Storage, TX PST/LPST, FL DEP) if the live FCC county lookup ever fails. One dataset row is produced per case/spill found within the radius; an asset with zero hits still returns a single \"clear\" row so screening verdicts are always explicit. The prefill deliberately covers all four states plus a known-clear rural control, so a run exercises both a real hit and a genuine clear. Example: [{\"lat\":40.678,\"lon\":-73.944,\"label\":\"Brooklyn NY site\"},{\"lat\":34.052,\"lon\":-118.243,\"label\":\"Downtown LA site\"},{\"lat\":29.76,\"lon\":-95.37,\"label\":\"Houston TX site\"},{\"lat\":27.9506,\"lon\":-82.4572,\"label\":\"Tampa FL site\"},{\"lat\":44.42,\"lon\":-110.5,\"label\":\"Yellowstone control (expect clear)\"}].",
+            "description": "Property/asset locations to screen for nearby underground storage tank (UST), leaking UST (LUST), spill, and cleanup cases. Each item is {\"lat\": <number>, \"lon\": <number>, \"label\": \"...\"}; an optional \"county\" hint improves matching for every county-scoped source (NY DEC Spills/Bulk Storage, TX PST/LPST, FL DEP) if the live FCC county lookup ever fails. One dataset row is produced per case/spill found within the radius; an asset with zero hits still returns a single \"clear\" row so screening verdicts are always explicit. The prefill screens a New York and a California site plus a known-clear rural control against all four state registries and the national baseline, so a run exercises both real hits and a genuine clear in about a minute. Example: [{\"lat\":40.678,\"lon\":-73.944,\"label\":\"Brooklyn NY site\"},{\"lat\":34.052,\"lon\":-118.243,\"label\":\"Downtown LA site\"},{\"lat\":44.42,\"lon\":-110.5,\"label\":\"Yellowstone control (expect clear)\"}].",
             "items": {
               "type": "string"
             }
@@ -14339,16 +14346,6 @@
             "lat": 34.052,
             "lon": -118.243,
             "label": "Downtown LA site"
-          },
-          {
-            "lat": 29.76,
-            "lon": -95.37,
-            "label": "Houston TX site"
-          },
-          {
-            "lat": 27.9506,
-            "lon": -82.4572,
-            "label": "Tampa FL site"
           },
           {
             "lat": 44.42,
