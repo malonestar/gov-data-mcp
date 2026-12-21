@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T02:17:24.886Z",
+  "generatedAt": "2026-12-21T20:17:21.063Z",
   "owner": "malonestar",
   "count": 123,
   "actors": [
@@ -88,6 +88,12 @@
             "description": "Maximum number of lead rows to emit (caps your cost — you are billed per result row). Hard cap 10,000 per run. Example: 40. Applied by default if omitted: 100.",
             "minimum": 1,
             "maximum": 10000
+          },
+          "runBudgetSeconds": {
+            "type": "integer",
+            "description": "Optional wall-clock budget for all upstream requests. County roll hosts are high-variance: datacatalog.cookcountyil.gov answered the same count query in 0.8 s and in 104 s on 2026-12-16. If the roll cannot answer inside this budget the run FAILS loudly and bills nothing -- it never emits a partial lead list, because a run cut mid-scan cannot honestly report scan_complete or total_matching_rows. Leave empty for no budget (the run then retries until the platform run limit). Example: 240.",
+            "minimum": 30,
+            "maximum": 3600
           }
         }
       },
@@ -95,7 +101,8 @@
         "county": "cook-il",
         "absenteeTier": "out_of_state",
         "propertyClassPrefix": "2",
-        "maxResults": 40
+        "maxResults": 40,
+        "runBudgetSeconds": 240
       },
       "mustSupply": [],
       "examples": [
@@ -478,7 +485,7 @@
           },
           "disposition": {
             "type": "string",
-            "description": "Filter by case disposition. Valid values in the Not Closed layer: Active, Filed, Submitted, Pending, Under Review, On Appeal, Appeal - Stay Granted. The value Closed exists only in the Closed layer, so it also requires includeClosed = true. BLM does not use 'Void' in either layer. An impossible value fails the run rather than returning an empty dataset. Applied by default if omitted: \"\".",
+            "description": "Filter by case disposition. Valid values in the Not Closed layer: Active, Filed, Submitted, Pending, Under Review, On Appeal, Appeal - Stay Granted, Draft, Interim. The value Closed exists only in the Closed layer, so it also requires includeClosed = true. BLM does not use 'Void' in either layer. An impossible value fails the run rather than returning an empty dataset. Applied by default if omitted: \"\".",
             "enum": [
               "",
               "Active",
@@ -488,6 +495,8 @@
               "Under Review",
               "On Appeal",
               "Appeal - Stay Granted",
+              "Draft",
+              "Interim",
               "Closed"
             ]
           },
@@ -501,7 +510,7 @@
           },
           "sinceModified": {
             "type": "string",
-            "description": "Return only claims created/updated on or after this date — use for new-claim monitoring. MUST be YYYY-MM-DD (e.g. 2026-06-01) - any other format is rejected and the run fails without billing, rather than being silently reinterpreted by ArcGIS's own date parser. Slash forms are rejected on purpose: live-measured, an ambiguous 05/06/2025 is silently read as May 6 (US order) and differs from the June 5 (EU) reading by 6.0% of matching claims, with nothing in the response indicating a format was guessed. Empty = no lower bound. Example: \"2026-01-01\"."
+            "description": "Return only claims created/updated on or after this date — use for new-claim monitoring. MUST be YYYY-MM-DD (e.g. 2026-06-01) - any other format is rejected and the run fails without billing, rather than being silently reinterpreted by ArcGIS's own date parser. Slash forms are rejected on purpose: live-measured, an ambiguous 05/06/2025 is silently read as May 6 (US order) and differs from the June 5 (EU) reading by 6.0% of matching claims, with nothing in the response indicating a format was guessed. Note: BLM still accepts this filter but no longer publishes the Modified column itself, so the filter works while the modified output field is always null. Empty = no lower bound. Example: \"2026-01-01\"."
           },
           "includeClosed": {
             "type": "boolean",
