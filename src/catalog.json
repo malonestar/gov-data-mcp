@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T20:17:21.063Z",
+  "generatedAt": "2026-12-24T02:51:46.698Z",
   "owner": "malonestar",
   "count": 123,
   "actors": [
@@ -9654,7 +9654,7 @@
       "slug": "liquor-license-new-openings-tracker",
       "actorId": "malonestar/liquor-license-new-openings-tracker",
       "title": "Liquor License Leads — New Bar & Restaurant Openings Tracker",
-      "description": "New bar & restaurant openings from official liquor license filings: TX, NY, FL, CA, WA, OR, CT, CO, MO, MI, ID, NE + Chicago, Denver, Las Vegas, Clark County NV, Milwaukee, Nashville, Louisville, Phoenix. Applications, new licenses, closings, multi-location operators. Delta mode bills only changes.",
+      "description": "Soon-to-open bars & restaurants from official liquor license filings: TX, NY, FL, CA, WA, OR, CT, CO, MO, MI, ID, NE, OK, ME, KS + Chicago, Denver, Las Vegas, Clark County NV, Milwaukee, Nashville, Louisville, Phoenix. Applications, new licenses, closings, operators. Delta mode bills only changes.",
       "categories": [
         "LEAD_GENERATION",
         "AGENTS",
@@ -9684,7 +9684,7 @@
         "properties": {
           "states": {
             "type": "array",
-            "description": "Which liquor-license registries to query. TX (TABC active + pending), NY (SLA active + pending), FL (DBPR, active only), CA (ABC daily export, active + pending; CA applications carry no date), CO (LED recently approved licenses, active only), MO (ATC new licenses, active only), IL-CHICAGO (City of Chicago newly issued liquor licenses, active only), WA (LCB new-application notices, last 30 days, pending only), OR (OLCC: active = licences newly issued mid-term with the licensee name, from the active roster, new 2026-11-28; pending = applications in progress), CT (DCP pending permits, pending only; no date published). MI (MLCC master list, active + pending = Conditional licences approved but not yet operating; no dates published, newest licence number first), TN-NASHVILLE (Metro beer permits, active = issued, pending = temporary permits), KY-LOUISVILLE (Jefferson County ABC licences, active only), AZ-PHOENIX (City of Phoenix applications in their 20-day comment period, pending only; no date published). A state that lacks the requested feed is reported on every row (run_legs_failed) rather than silently skipped; the run fails only if NO requested state can answer. Added 2026-11-12: NV-CLARK (Clark County incl. the Las Vegas Strip: active = licensed, dated by initial issue; pending = pending + temporary licences, no date published), NV-LAS-VEGAS (City of Las Vegas: active + pending, no dates published -- use delta mode for new ones), NE (Nebraska LCC weekly reports: active = issued, pending = applications + temporary operating permits, dated), WI-MILWAUKEE (current City licences, active only, no original issue date -- use delta mode), CO-DENVER (Denver pending applications only; issued Denver licences come from CO). Added 2026-11-12, feed \"food_permit\" (health-department food permits = new restaurant openings): FL (DBPR new food-service licences, current fiscal year), IL-CHICAGO (CDPH licence inspections), and three food_permit-only codes: NY-NYC (DOHMH pre-permit inspections), WA-KING (King County incl. Seattle: first inspection of a business since 2021), MD-MONTGOMERY (Pre-Opening inspections, ownership changes excluded). The food-only codes have no liquor feed: with feed \"active\", \"pending\", \"all\" or \"closing\" they are reported on every row as unable to answer. Added 2026-11-12: OK (Oklahoma ABLE Commission monthly licensee lists: Mixed Beverage, Beer and Wine, Retail Spirits, Retail Wine, Brew Pub; active only, no issue date published -- use delta mode for new licences) and ME (Maine BABLO monthly licence list, active premises licences; the state posts it monthly, so source_freshness can read \"stale\"; active only, use delta mode); sinceDate is refused for both before any request. CA-SAN-DIEGO (San Diego County food permits newly Issued; food_permit feed only -- CA liquor stays under CA; home-kitchen permits never emitted; owner name and phone only for registered business entities, never an e-mail). Example: [\"TX\",\"NY\"].",
+            "description": "Which liquor-license registries to query. TX (TABC active + pending), NY (SLA active + pending), FL (DBPR, active only), CA (ABC daily export, active + pending; CA applications carry no date), CO (LED recently approved licenses, active only), MO (ATC new licenses, active only), IL-CHICAGO (City of Chicago newly issued liquor licenses, active only), WA (LCB new-application notices, last 30 days, pending only), OR (OLCC: active = licences newly issued mid-term with the licensee name, from the active roster, new 2026-11-28; pending = applications in progress), CT (DCP pending permits, pending only; no date published). MI (MLCC master list, active + pending = Conditional licences approved but not yet operating; no dates published, newest licence number first), TN-NASHVILLE (Metro beer permits, active = issued, pending = temporary permits), KY-LOUISVILLE (Jefferson County ABC licences, active only), AZ-PHOENIX (City of Phoenix applications in their 20-day comment period, pending only; no date published). A state that lacks the requested feed is reported on every row (run_legs_failed) rather than silently skipped; the run fails only if NO requested state can answer. Added 2026-11-12: NV-CLARK (Clark County incl. the Las Vegas Strip: active = licensed, dated by initial issue; pending = pending + temporary licences, no date published), NV-LAS-VEGAS (City of Las Vegas: active + pending, no dates published -- use delta mode for new ones), NE (Nebraska LCC weekly reports: active = issued, pending = applications + temporary operating permits, dated), WI-MILWAUKEE (current City licences, active only, no original issue date -- use delta mode), CO-DENVER (Denver pending applications only; issued Denver licences come from CO). Added 2026-11-12, feed \"food_permit\" (health-department food permits = new restaurant openings): FL (DBPR new food-service licences, current fiscal year), IL-CHICAGO (CDPH licence inspections), and three food_permit-only codes: NY-NYC (DOHMH pre-permit inspections), WA-KING (King County incl. Seattle: first inspection of a business since 2021), MD-MONTGOMERY (Pre-Opening inspections, ownership changes excluded). The food-only codes have no liquor feed: with feed \"active\", \"pending\", \"all\" or \"closing\" they are reported on every row as unable to answer. Added 2026-11-12: OK (Oklahoma ABLE Commission monthly licensee lists: Mixed Beverage, Beer and Wine, Retail Spirits, Retail Wine, Brew Pub; active only, no issue date published -- use delta mode for new licences) and ME (Maine BABLO monthly licence list, active premises licences; the state posts it monthly, so source_freshness can read \"stale\"; active only, use delta mode); sinceDate is refused for both before any request. CA-SAN-DIEGO (San Diego County food permits newly Issued; food_permit feed only -- CA liquor stays under CA; home-kitchen permits never emitted; owner name and phone only for registered business entities, never an e-mail). Added 2026-12-23: KS (Kansas KDOR ABC active licensee database, statewide, updated daily: on-premise, retail liquor stores, microbreweries, microdistilleries, farm wineries; active only, with the owner and the licence's process agent). Kansas publishes the current two-year term start, not an issue date; issue_date is filled only for licences certainly in their first term (issued in about the last 13 months), so a KS sinceDate means \"issued since\" and may reach back one year at most. Use delta mode for every new licence. Example: [\"TX\",\"NY\"].",
             "items": {
               "type": "string",
               "enum": [
@@ -9713,7 +9713,8 @@
                 "MD-MONTGOMERY",
                 "CA-SAN-DIEGO",
                 "OK",
-                "ME"
+                "ME",
+                "KS"
               ],
               "enumTitles": [
                 "Texas (TABC)",
@@ -9741,7 +9742,8 @@
                 "Montgomery County, MD (food permits; food_permit feed only)",
                 "San Diego County, CA (food permits; food_permit feed only)",
                 "Oklahoma (ABLE Commission monthly licensee lists)",
-                "Maine (BABLO monthly licence list)"
+                "Maine (BABLO monthly licence list)",
+                "Kansas (KDOR ABC)"
               ]
             }
           },
@@ -9774,7 +9776,7 @@
           },
           "sinceDate": {
             "type": "string",
-            "description": "Optional floor on the notice date. Pending feeds: applications submitted/received on or after this date (WA: LCB notification date). Active feeds: licenses issued on or after this date. MUST be YYYY-MM-DD (e.g. 2026-01-15) - any other format is rejected and the run fails without billing, rather than being spliced unverified into a live query. Slash forms are rejected on purpose: 05/06/2026 is ambiguous between US and EU order. California and Connecticut pending applications publish NO date: combining sinceDate with CA or CT pending fails that leg (disclosed on every row) instead of returning an empty result -- use mode \"delta\" to catch new applications there."
+            "description": "Optional floor on the notice date. Pending feeds: applications submitted/received on or after this date (WA: LCB notification date). Active feeds: licenses issued on or after this date. MUST be YYYY-MM-DD (e.g. 2026-01-15) - any other format is rejected and the run fails without billing, rather than being spliced unverified into a live query. Slash forms are rejected on purpose: 05/06/2026 is ambiguous between US and EU order. California and Connecticut pending applications publish NO date: combining sinceDate with CA or CT pending fails that leg (disclosed on every row) instead of returning an empty result -- use mode \"delta\" to catch new applications there. Kansas: sinceDate matches licences ISSUED on or after it (first-term licences only; renewals never match) and may not be more than 365 days back."
           },
           "maxResults": {
             "type": "integer",
