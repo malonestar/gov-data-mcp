@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T02:51:46.698Z",
+  "generatedAt": "2027-01-01T20:16:14.192Z",
   "owner": "malonestar",
   "count": 123,
   "actors": [
@@ -12270,14 +12270,14 @@
         "properties": {
           "states": {
             "type": "array",
-            "description": "REQUIRED. Two-letter state codes to return establishments for, e.g. [\"CO\"] or [\"TX\",\"NM\"]. OSHA publishes roughly 400,000 establishment records per calendar year, so an unscoped national run is rejected before it starts rather than billed. Matching is case-insensitive on purpose: the CY2022 file carries 24 mixed-case spellings such as \"Fl\", \"ca\" and \"Co\", and a case-sensitive filter silently drops those establishments. OSHA also publishes AS, GU, MP, PR, VI and the military codes AA, AE and AP. Example: [\"CO\"].",
+            "description": "REQUIRED. States to return establishments for, one per entry, as a 2-letter code or a full name: [\"CO\"], [\"Colorado\"] or [\"TX\",\"NM\"]. OSHA publishes roughly 400,000 establishment records per calendar year, so an unscoped national run is rejected before it starts rather than billed. Matching is case-insensitive on purpose: the CY2022 file carries 24 mixed-case spellings such as \"Fl\", \"ca\" and \"Co\", and a case-sensitive filter silently drops those establishments. OSHA also publishes AS, GU, MP, PR, VI and the military codes AA, AE and AP. Example: [\"CO\"].",
             "items": {
               "type": "string"
             }
           },
           "years": {
             "type": "array",
-            "description": "REQUIRED. Calendar years of Form 300A data, e.g. [\"2024\"]. OSHA collects one year at a time and publishes each year as a separate 12-85 MB download, so at most 3 years per run. Summary data exists from 2016 onward; the exact list of published years is read live from OSHA's own data page on every run and an unpublished year fails loudly with the list of years that do exist. In \"delta\" mode pass exactly one year — the prior year is fetched automatically. Example: [\"2024\"].",
+            "description": "REQUIRED. Calendar years of Form 300A data, e.g. [\"2024\"], or a range such as [\"2020-2024\"]. Up to 10 years per run, which is every year OSHA has published. Each year is a separate 12-85 MB download, so more years take longer (about 20 seconds each), and maxResults caps the total across all years. Summary data exists from 2016 onward; the exact list of published years is read live from OSHA's own data page on every run and an unpublished year fails loudly with the list of years that do exist. In \"delta\" mode pass exactly one year — the prior year is fetched automatically. Example: [\"2024\"].",
             "items": {
               "type": "string"
             }
@@ -12292,7 +12292,7 @@
           },
           "naicsPrefixes": {
             "type": "array",
-            "description": "Optional. Two- to six-digit NAICS prefixes, e.g. [\"23\"] for construction, [\"2382\"] for building-equipment contractors, [\"238310\"] for drywall contractors, [\"622\"] for hospitals. Matching is by PREFIX rather than exact code because OSHA stores three NAICS vintages side by side in the same file (2012, 2017 and 2022 codes all appear in CY2024, plus a \"0\" vintage sentinel), so an exact-code filter against one vintage's code list silently loses whole industries. Leave empty for all industries.",
+            "description": "Optional. Two- to six-digit NAICS prefixes, e.g. [\"23\"] for construction, [\"2382\"] for building-equipment contractors, [\"238310\"] for drywall contractors, [\"622\"] for hospitals, or a 2-digit range such as [\"31-33\"] for all manufacturing. Matching is by PREFIX rather than exact code because OSHA stores three NAICS vintages side by side in the same file (2012, 2017 and 2022 codes all appear in CY2024, plus a \"0\" vintage sentinel), so an exact-code filter against one vintage's code list silently loses whole industries. Leave empty for all industries.",
             "items": {
               "type": "string"
             }
@@ -12505,7 +12505,7 @@
       "slug": "parcel-owner-lookup",
       "actorId": "malonestar/parcel-owner-lookup",
       "title": "Parcel Owner Lookup — Address to Owner & Assessor Record",
-      "description": "Address to parcel ID, owner name, mailing address & assessed value from official assessor rolls: Chicago, Philadelphia, NYC + NC, NY State, WI, CO, MN, AR, MA, CT, VT statewide, Phoenix, Houston, Cleveland, Nashville & DC. Census fallback elsewhere. $0.02/lookup.",
+      "description": "Address to parcel ID, owner name, mailing address & assessed value from official assessor rolls: FL, NC, NY, WI, CO, MN, AR, MA, CT, VT statewide + Chicago, Philadelphia, Phoenix, Houston, Dallas, Fort Worth, San Antonio, Austin, Atlanta, Cleveland, Nashville, DC. $0.02/lookup.",
       "categories": [
         "REAL_ESTATE",
         "BUSINESS",
@@ -12535,14 +12535,14 @@
         "properties": {
           "addresses": {
             "type": "array",
-            "description": "US street addresses to resolve to a parcel + owner record, one per line (e.g. '1060 W Addison St, Chicago, IL'). Matched against the Cook County IL (Chicago), Philadelphia PA and New York City rolls, plus (v1.1) statewide rolls for North Carolina, New York State, Wisconsin, Colorado, Minnesota (opt-in counties), Arkansas, Massachusetts, Connecticut and Vermont and county rolls for Maricopa AZ (Phoenix), Harris TX (Houston), Cuyahoga OH (Cleveland), Nashville TN and Washington DC - routed by the Census-geocoded point's county. Addresses elsewhere fall back to Census geocoding (lat/lon only). Every input address yields exactly one output row; see lookup_status on each row. Example: [\"1060 W Addison St, Chicago, IL\",\"1234 Market St, Philadelphia, PA\",\"350 5th Ave, New York, NY\"].",
+            "description": "US street addresses to resolve to a parcel + owner record, one per line (e.g. '1060 W Addison St, Chicago, IL'). Include city and state; add a unit (\"Apt 5B\") for a condo. Statewide rolls: Florida, North Carolina, New York, Wisconsin, Colorado and Minnesota (most counties), Arkansas, Massachusetts, Connecticut, Vermont. Metro rolls: Chicago, Philadelphia, Phoenix, Houston, Dallas, Fort Worth, San Antonio, Austin, Fort Bend County TX, Atlanta (Fulton County), Cleveland, Nashville, Washington DC. Los Angeles and San Diego counties return the parcel and value but no owner (not published). Addresses elsewhere fall back to Census geocoding (lat/lon only) and are still one billed row. Every address looked up yields exactly one output row; see lookup_status. Example: [\"1060 W Addison St, Chicago, IL\",\"1234 Market St, Philadelphia, PA\",\"350 5th Ave, New York, NY\"].",
             "items": {
               "type": "string"
             }
           },
           "maxResults": {
             "type": "integer",
-            "description": "Maximum number of addresses to process (one output row per address). Extra addresses beyond this cap are skipped. Example: 10. Applied by default if omitted: 100.",
+            "description": "Maximum number of addresses to look up in this run (one output row per address). Set it to at least the number of addresses you submit: any beyond it are skipped, and the run status message and addresses_not_looked_up say how many. Example: 10. Applied by default if omitted: 100.",
             "minimum": 1,
             "maximum": 5000
           },
